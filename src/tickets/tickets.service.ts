@@ -48,10 +48,18 @@ export class TicketsService {
     statuses: TicketStatus[];
     pageNumber?: number;
     searchParam?: string;
+    queuesIds?: number[];
+    whatsappIds?: number[];
   }) {
     const lists = await Promise.all(
       opts.statuses.map((status) =>
-        this.ceconnect.listTickets({ status, pageNumber: opts.pageNumber, searchParam: opts.searchParam }),
+        this.ceconnect.listTickets({
+          status,
+          pageNumber: opts.pageNumber,
+          searchParam: opts.searchParam,
+          queuesIds: opts.queuesIds,
+          whatsappIds: opts.whatsappIds,
+        }),
       ),
     );
 

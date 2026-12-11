@@ -7,6 +7,8 @@ export interface ListTicketsParams {
   pageNumber?: number;
   status: TicketStatus;
   searchParam?: string;
+  queuesIds?: number[];
+  whatsappIds?: number[];
 }
 
 export interface CeconnectMessage {
@@ -70,6 +72,8 @@ export class CeconnectService {
     const query = new URLSearchParams({ status: params.status });
     if (params.pageNumber) query.set('pageNumber', String(params.pageNumber));
     if (params.searchParam) query.set('searchParam', params.searchParam);
+    if (params.queuesIds?.length) query.set('queuesIds', params.queuesIds.join(','));
+    if (params.whatsappIds?.length) query.set('whatsappIds', params.whatsappIds.join(','));
     return this.request(`/listTickets?${query.toString()}`, { method: 'GET' });
   }
 
