@@ -8,7 +8,7 @@ export class TicketsService {
   async listWithMessages(opts: { status: TicketStatus; pageNumber?: number; searchParam?: string }) {
     const list = await this.zpro.listTickets({
       status: opts.status,
-      pageNumber: opts.pageNumber ?? 1,
+      pageNumber: opts.pageNumber,
       searchParam: opts.searchParam,
     });
 

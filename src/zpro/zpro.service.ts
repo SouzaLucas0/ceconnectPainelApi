@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 export type TicketStatus = 'open' | 'pending' | 'closed';
 
 export interface ListTicketsParams {
-  pageNumber: number;
+  pageNumber?: number;
   status: TicketStatus;
   searchParam?: string;
 }
@@ -51,11 +51,9 @@ export class ZproService {
   }
 
   listTickets(params: ListTicketsParams): Promise<ZproListResponse<any>> {
-    const query = new URLSearchParams({
-      pageNumber: String(params.pageNumber),
-      status: params.status,
-      ...(params.searchParam ? { searchParam: params.searchParam } : {}),
-    });
+    const query = new URLSearchParams({ status: params.status });
+    if (params.pageNumber) query.set('pageNumber', String(params.pageNumber));
+    if (params.searchParam) query.set('searchParam', params.searchParam);
     return this.request(`/listTickets?${query.toString()}`, { method: 'GET' });
   }
 
