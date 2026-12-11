@@ -27,6 +27,24 @@ export interface CeconnectMessage {
   updatedAt: string;
 }
 
+export interface CeconnectQueue {
+  id: number;
+  queue: string;
+  color: string;
+  isActive: boolean;
+}
+
+export interface CeconnectChannel {
+  id: number;
+  name: string;
+  type: string;
+  status: string;
+  number: string | null;
+  isActive: boolean;
+  tokenAPI?: string; // sensível: não é repassado ao painel
+  wabaId?: string | null;
+}
+
 export interface CeconnectPagination {
   total: number;
   hasMore: boolean;
@@ -75,6 +93,14 @@ export class CeconnectService {
     if (params.queuesIds?.length) query.set('queuesIds', params.queuesIds.join(','));
     if (params.whatsappIds?.length) query.set('whatsappIds', params.whatsappIds.join(','));
     return this.request(`/listTickets?${query.toString()}`, { method: 'GET' });
+  }
+
+  listQueues(): Promise<{ success: boolean; data: CeconnectQueue[]; pagination: CeconnectPagination }> {
+    return this.request('/listQueues', { method: 'GET' });
+  }
+
+  listChannels(): Promise<{ success: boolean; data: CeconnectChannel[]; pagination: CeconnectPagination }> {
+    return this.request('/listChannels', { method: 'GET' });
   }
 
   showAllMessages(ticketId: number | string): Promise<{ success: boolean; data: CeconnectMessage[] }> {
