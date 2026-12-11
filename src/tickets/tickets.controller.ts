@@ -1,6 +1,7 @@
-import { BadRequestException, Controller, Get, Param, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import { TicketsService, ALL_STATUSES } from './tickets.service';
 import { TicketStatus } from '../ceconnect/ceconnect.service';
+import { AuthGuard } from '../auth/auth.guard';
 
 function parseIds(raw?: string): number[] | undefined {
   if (!raw) return undefined;
@@ -9,16 +10,17 @@ function parseIds(raw?: string): number[] | undefined {
 }
 
 @Controller('api/tickets')
+@UseGuards(AuthGuard)
 export class TicketsController {
   constructor(private readonly tickets: TicketsService) {}
 
   @Get()
   list(
-    @Query('status') status?: string, // ex.: "open" ou "open,pending,closed"; sem valor usa CECONNECT_STATUSES
+    @Query('status') status?: string, // "open" ou "open,pending,closed"; sem valor usa CECONNECT_STATUSES
     @Query('page') page?: string,
     @Query('search') search?: string,
-    @Query('queues') queues?: string, // ids separados por vírgula
-    @Query('channels') channels?: string, // ids separados por vírgula
+    @Query('queues') queues?: string,
+    @Query('channels') channels?: string,
   ) {
     const statuses = status
       ? (status.split(',').map((s) => s.trim()) as TicketStatus[])

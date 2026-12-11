@@ -7,14 +7,33 @@ import {
   CeconnectPagination,
 } from '../ceconnect/ceconnect.service';
 
+export const ALL_STATUSES: TicketStatus[] = ['open', 'pending', 'closed'];
+
 export interface PanelMessage {
   id: string;
-  body: string; // texto exatamente como foi enviado, inclusive o "*Nome*:" do atendente
+  body: string;
   fromMe: boolean;
   mediaType: string;
   mediaUrl: string | null;
   fileName: string | null;
   createdAt: string;
+}
+
+export interface PanelTicket {
+  id: number;
+  status: string;
+  contactName: string | null; // ticket.name no CECONNECT
+  contactId: number | null;
+  channel: string | null; // ticket.whatsapp.name
+  channelId: number | null;
+  queue: string | null; // ticket.queue.queue
+  queueId: number | null;
+  updatedAt: string | null;
+}
+
+export interface PanelTicketItem {
+  ticket: PanelTicket;
+  messages: PanelMessage[];
 }
 
 function normalizeMessage(m: CeconnectMessage): PanelMessage {
@@ -29,7 +48,19 @@ function normalizeMessage(m: CeconnectMessage): PanelMessage {
   };
 }
 
-export const ALL_STATUSES: TicketStatus[] = ['open', 'pending', 'closed'];
+function summarizeTicket(t: any): PanelTicket {
+  return {
+    id: t.id,
+    status: t.status,
+    contactName: t.name ?? null,
+    contactId: t.contactId ?? null,
+    channel: t.whatsapp?.name?.trim() ?? null,
+    channelId: t.whatsappId ?? null,
+    queue: t.queue?.queue ?? null,
+    queueId: t.queueId ?? null,
+    updatedAt: t.updatedAt ?? null,
+  };
+}
 
 @Injectable()
 export class TicketsService {
@@ -38,7 +69,7 @@ export class TicketsService {
     private readonly config: ConfigService,
   ) {}
 
-  /** Status padrão vem do .env (CECONNECT_STATUSES). Para testes: "open". Produção: "open,pending,closed". */
+  /** Status padrão vem do .env (CECONNECT_STATUSES). */
   defaultStatuses(): TicketStatus[] {
     const raw = this.config.get<string>('CECONNECT_STATUSES') ?? 'open';
     return raw.split(',').map((s) => s.trim()).filter(Boolean) as TicketStatus[];
@@ -50,7 +81,7 @@ export class TicketsService {
     searchParam?: string;
     queuesIds?: number[];
     whatsappIds?: number[];
-  }) {
+  }): Promise<{ pagination: Record<string, CeconnectPagination>; items: PanelTicketItem[] }> {
     const lists = await Promise.all(
       opts.statuses.map((status) =>
         this.ceconnect.listTickets({
@@ -63,13 +94,14 @@ export class TicketsService {
       ),
     );
 
-    const tickets = lists.flatMap((l) => l.data);
+    const tickets = lists.flatMap((l) => l.data).map(summarizeTicket);
+    tickets.sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
 
     const items = await Promise.all(
-      tickets.map(async (ticket) => {
-        const messages = await this.messagesOf(String(ticket.id));
-        return { ticket, messages };
-      }),
+      tickets.map(async (ticket) => ({
+        ticket,
+        messages: await this.messagesOf(String(ticket.id)),
+      })),
     );
 
     const pagination: Record<string, CeconnectPagination> = {};

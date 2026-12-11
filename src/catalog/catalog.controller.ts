@@ -1,7 +1,9 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, UseGuards } from '@nestjs/common';
 import { CeconnectService } from '../ceconnect/ceconnect.service';
+import { AuthGuard } from '../auth/auth.guard';
 
 @Controller('api')
+@UseGuards(AuthGuard)
 export class CatalogController {
   constructor(private readonly ceconnect: CeconnectService) {}
 
@@ -9,12 +11,7 @@ export class CatalogController {
   @Get('queues')
   async queues() {
     const res = await this.ceconnect.listQueues();
-    return res.data.map((q) => ({
-      id: q.id,
-      name: q.queue,
-      color: q.color,
-      isActive: q.isActive,
-    }));
+    return res.data.map((q) => ({ id: q.id, name: q.queue, color: q.color, isActive: q.isActive }));
   }
 
   /** Canais disponíveis para filtrar tickets (use o id em ?channels=). Não expõe tokens. */
