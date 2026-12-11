@@ -1,8 +1,6 @@
 import { BadRequestException, Controller, Get, Param, Query } from '@nestjs/common';
-import { TicketsService } from './tickets.service';
+import { TicketsService, ALL_STATUSES } from './tickets.service';
 import { TicketStatus } from '../zpro/zpro.service';
-
-const STATUSES: TicketStatus[] = ['open', 'pending', 'closed'];
 
 @Controller('api/tickets')
 export class TicketsController {
@@ -10,15 +8,21 @@ export class TicketsController {
 
   @Get()
   list(
-    @Query('status') status: string = 'open',
+    @Query('status') status?: string, // ex.: "open" ou "open,pending,closed"; sem valor usa ZPRO_STATUSES
     @Query('page') page?: string,
     @Query('search') search?: string,
   ) {
-    if (!STATUSES.includes(status as TicketStatus)) {
-      throw new BadRequestException(`status deve ser um de: ${STATUSES.join(', ')}`);
+    const statuses = status
+      ? (status.split(',').map((s) => s.trim()) as TicketStatus[])
+      : this.tickets.defaultStatuses();
+
+    const invalid = statuses.filter((s) => !ALL_STATUSES.includes(s));
+    if (invalid.length) {
+      throw new BadRequestException(`status inválido: ${invalid.join(', ')}. Use: ${ALL_STATUSES.join(', ')}`);
     }
+
     return this.tickets.listWithMessages({
-      status: status as TicketStatus,
+      statuses,
       pageNumber: page ? Number(page) : undefined,
       searchParam: search,
     });
