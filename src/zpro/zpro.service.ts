@@ -1,0 +1,44 @@
+import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+
+@Injectable()
+export class ZproService {
+  private readonly baseUrl: string;
+  private readonly apiId: string;
+  private readonly token: string;
+
+  constructor(private readonly config: ConfigService) {
+    this.baseUrl = this.config.getOrThrow<string>('ZPRO_BASE_URL');
+    this.apiId = this.config.getOrThrow<string>('ZPRO_API_ID');
+    this.token = this.config.getOrThrow<string>('ZPRO_TOKEN');
+  }
+
+  private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const res = await fetch(`${this.baseUrl}/v2/api/external/${this.apiId}${path}`, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${this.token}`,
+        ...(init.headers ?? {}),
+      },
+    });
+
+    if (!res.ok) {
+      const body = await res.text();
+      throw new HttpException(`zpro respondeu ${res.status}: ${body}`, HttpStatus.BAD_GATEWAY);
+    }
+
+    return res.json() as Promise<T>;
+  }
+
+  listTickets(): Promise<any> {
+    return this.request('/listTickets', { method: 'GET' });
+  }
+
+  showAllMessages(ticketId: number | string): Promise<any> {
+    return this.request('/showAllMessages', {
+      method: 'POST',
+      body: JSON.stringify({ ticketId }),
+    });
+  }
+}
