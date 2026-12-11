@@ -19,7 +19,7 @@ export class TicketsController {
     }
     return this.tickets.listWithMessages({
       status: status as TicketStatus,
-      pageNumber: page ? Number(page) : 1,
+      pageNumber: page ? Number(page) : undefined,
       searchParam: search,
     });
   }
