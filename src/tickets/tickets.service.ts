@@ -1,6 +1,38 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { CeconnectService, TicketStatus, CeconnectPagination } from '../ceconnect/ceconnect.service';
+import {
+  CeconnectService,
+  CeconnectMessage,
+  TicketStatus,
+  CeconnectPagination,
+} from '../ceconnect/ceconnect.service';
+
+export interface PanelMessage {
+  id: string;
+  body: string;
+  sender: string | null; // nome do atendente, extraído do body quando vier no formato "*Nome*:"
+  fromMe: boolean;
+  mediaType: string;
+  mediaUrl: string | null;
+  fileName: string | null;
+  createdAt: string;
+}
+
+/** O zpro coloca o nome do atendente no início do body: "*Lucas Souza*:\n texto". */
+function normalizeMessage(m: CeconnectMessage): PanelMessage {
+  const raw = m.body ?? '';
+  const match = raw.match(/^\*(.+?)\*:\n\s?/);
+  return {
+    id: m.id,
+    body: match ? raw.slice(match[0].length) : raw,
+    sender: match ? match[1] : null,
+    fromMe: m.fromMe,
+    mediaType: m.mediaType,
+    mediaUrl: m.mediaUrl,
+    fileName: m.fileName,
+    createdAt: m.createdAt,
+  };
+}
 
 export const ALL_STATUSES: TicketStatus[] = ['open', 'pending', 'closed'];
 

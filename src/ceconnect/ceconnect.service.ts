@@ -9,6 +9,22 @@ export interface ListTicketsParams {
   searchParam?: string;
 }
 
+export interface CeconnectMessage {
+  id: string;
+  body: string | null;
+  fromMe: boolean;
+  mediaType: string;
+  mediaUrl: string | null;
+  fileName: string | null;
+  status: string;
+  isDeleted: boolean;
+  ticketId: number;
+  contactId: number;
+  userId: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface CeconnectPagination {
   total: number;
   hasMore: boolean;
@@ -57,7 +73,7 @@ export class CeconnectService {
     return this.request(`/listTickets?${query.toString()}`, { method: 'GET' });
   }
 
-  showAllMessages(ticketId: number | string): Promise<any> {
+  showAllMessages(ticketId: number | string): Promise<{ success: boolean; data: CeconnectMessage[] }> {
     return this.request('/showAllMessages', {
       method: 'POST',
       body: JSON.stringify({ ticketId }),
