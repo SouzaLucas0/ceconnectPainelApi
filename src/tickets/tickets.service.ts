@@ -9,8 +9,7 @@ import {
 
 export interface PanelMessage {
   id: string;
-  body: string;
-  sender: string | null; // nome do atendente, extraído do body quando vier no formato "*Nome*:"
+  body: string; // texto exatamente como foi enviado, inclusive o "*Nome*:" do atendente
   fromMe: boolean;
   mediaType: string;
   mediaUrl: string | null;
@@ -18,14 +17,10 @@ export interface PanelMessage {
   createdAt: string;
 }
 
-/** O zpro coloca o nome do atendente no início do body: "*Lucas Souza*:\n texto". */
 function normalizeMessage(m: CeconnectMessage): PanelMessage {
-  const raw = m.body ?? '';
-  const match = raw.match(/^\*(.+?)\*:\n\s?/);
   return {
     id: m.id,
-    body: match ? raw.slice(match[0].length) : raw,
-    sender: match ? match[1] : null,
+    body: m.body ?? '',
     fromMe: m.fromMe,
     mediaType: m.mediaType,
     mediaUrl: m.mediaUrl,
