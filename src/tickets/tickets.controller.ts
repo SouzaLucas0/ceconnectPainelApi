@@ -1,6 +1,6 @@
 import { BadRequestException, Controller, Get, Param, Query } from '@nestjs/common';
 import { TicketsService, ALL_STATUSES } from './tickets.service';
-import { TicketStatus } from '../zpro/zpro.service';
+import { TicketStatus } from '../ceconnect/ceconnect.service';
 
 @Controller('api/tickets')
 export class TicketsController {
@@ -8,7 +8,7 @@ export class TicketsController {
 
   @Get()
   list(
-    @Query('status') status?: string, // ex.: "open" ou "open,pending,closed"; sem valor usa ZPRO_STATUSES
+    @Query('status') status?: string, // ex.: "open" ou "open,pending,closed"; sem valor usa CECONNECT_STATUSES
     @Query('page') page?: string,
     @Query('search') search?: string,
   ) {

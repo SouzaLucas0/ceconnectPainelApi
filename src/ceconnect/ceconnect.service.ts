@@ -9,27 +9,27 @@ export interface ListTicketsParams {
   searchParam?: string;
 }
 
-export interface ZproPagination {
+export interface CeconnectPagination {
   total: number;
   hasMore: boolean;
 }
 
-export interface ZproListResponse<T> {
+export interface CeconnectListResponse<T> {
   success: boolean;
   data: T[];
-  pagination: ZproPagination;
+  pagination: CeconnectPagination;
 }
 
 @Injectable()
-export class ZproService {
+export class CeconnectService {
   private readonly baseUrl: string;
   private readonly apiId: string;
   private readonly token: string;
 
   constructor(private readonly config: ConfigService) {
-    this.baseUrl = this.config.getOrThrow<string>('ZPRO_BASE_URL');
-    this.apiId = this.config.getOrThrow<string>('ZPRO_API_ID');
-    this.token = this.config.getOrThrow<string>('ZPRO_TOKEN');
+    this.baseUrl = this.config.getOrThrow<string>('CECONNECT_BASE_URL');
+    this.apiId = this.config.getOrThrow<string>('CECONNECT_API_ID');
+    this.token = this.config.getOrThrow<string>('CECONNECT_TOKEN');
   }
 
   private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -44,13 +44,13 @@ export class ZproService {
 
     if (!res.ok) {
       const body = await res.text();
-      throw new HttpException(`zpro respondeu ${res.status}: ${body}`, HttpStatus.BAD_GATEWAY);
+      throw new HttpException(`ceconnect respondeu ${res.status}: ${body}`, HttpStatus.BAD_GATEWAY);
     }
 
     return res.json() as Promise<T>;
   }
 
-  listTickets(params: ListTicketsParams): Promise<ZproListResponse<any>> {
+  listTickets(params: ListTicketsParams): Promise<CeconnectListResponse<any>> {
     const query = new URLSearchParams({ status: params.status });
     if (params.pageNumber) query.set('pageNumber', String(params.pageNumber));
     if (params.searchParam) query.set('searchParam', params.searchParam);
