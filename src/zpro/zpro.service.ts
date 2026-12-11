@@ -1,6 +1,25 @@
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+export type TicketStatus = 'open' | 'pending' | 'closed';
+
+export interface ListTicketsParams {
+  pageNumber: number;
+  status: TicketStatus;
+  searchParam?: string;
+}
+
+export interface ZproPagination {
+  total: number;
+  hasMore: boolean;
+}
+
+export interface ZproListResponse<T> {
+  success: boolean;
+  data: T[];
+  pagination: ZproPagination;
+}
+
 @Injectable()
 export class ZproService {
   private readonly baseUrl: string;
@@ -31,8 +50,13 @@ export class ZproService {
     return res.json() as Promise<T>;
   }
 
-  listTickets(): Promise<any> {
-    return this.request('/listTickets', { method: 'GET' });
+  listTickets(params: ListTicketsParams): Promise<ZproListResponse<any>> {
+    const query = new URLSearchParams({
+      pageNumber: String(params.pageNumber),
+      status: params.status,
+      ...(params.searchParam ? { searchParam: params.searchParam } : {}),
+    });
+    return this.request(`/listTickets?${query.toString()}`, { method: 'GET' });
   }
 
   showAllMessages(ticketId: number | string): Promise<any> {

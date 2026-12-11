@@ -1,23 +1,25 @@
 import { Injectable } from '@nestjs/common';
-import { ZproService } from '../zpro/zpro.service';
+import { ZproService, TicketStatus } from '../zpro/zpro.service';
 
 @Injectable()
 export class TicketsService {
   constructor(private readonly zpro: ZproService) {}
 
-  async listWithMessages(limit = 20) {
-    const raw = await this.zpro.listTickets();
-    const tickets: any[] = Array.isArray(raw) ? raw : raw.tickets ?? raw.data ?? [];
+  async listWithMessages(opts: { status: TicketStatus; pageNumber?: number; searchParam?: string }) {
+    const list = await this.zpro.listTickets({
+      status: opts.status,
+      pageNumber: opts.pageNumber ?? 1,
+      searchParam: opts.searchParam,
+    });
 
-    const selected = tickets.slice(0, limit);
-
-    return Promise.all(
-      selected.map(async (ticket) => {
-        const id = ticket.id ?? ticket.ticketId;
-        const messages = await this.zpro.showAllMessages(id);
+    const results = await Promise.all(
+      list.data.map(async (ticket) => {
+        const messages = await this.zpro.showAllMessages(ticket.id);
         return { ticket, messages };
       }),
     );
+
+    return { pagination: list.pagination, items: results };
   }
 
   async messagesOf(ticketId: string) {
