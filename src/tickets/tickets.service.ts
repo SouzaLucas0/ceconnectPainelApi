@@ -64,7 +64,7 @@ export class TicketsService {
 
     const items = await Promise.all(
       tickets.map(async (ticket) => {
-        const messages = await this.ceconnect.showAllMessages(ticket.id);
+        const messages = await this.messagesOf(String(ticket.id));
         return { ticket, messages };
       }),
     );
@@ -75,7 +75,11 @@ export class TicketsService {
     return { pagination, items };
   }
 
-  async messagesOf(ticketId: string) {
-    return this.ceconnect.showAllMessages(ticketId);
+  async messagesOf(ticketId: string): Promise<PanelMessage[]> {
+    const res = await this.ceconnect.showAllMessages(ticketId);
+    return res.data
+      .filter((m) => !m.isDeleted)
+      .map(normalizeMessage)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   }
 }
