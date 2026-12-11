@@ -76,7 +76,7 @@ export class CeconnectService {
   showAllMessages(ticketId: number | string): Promise<{ success: boolean; data: CeconnectMessage[] }> {
     return this.request('/showAllMessages', {
       method: 'POST',
-      body: JSON.stringify({ ticketId }),
+      body: JSON.stringify({ ticket: ticketId }),
     });
   }
 }
